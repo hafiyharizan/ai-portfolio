@@ -69,6 +69,8 @@ export function EndorsementCard({ entry }: { entry: PublicEndorsement }) {
           <img
             src={entry.avatar_url}
             alt={entry.name}
+            loading="lazy"
+            decoding="async"
             className="h-9 w-9 rounded-full object-cover"
             style={{ border: "1px solid var(--line-strong)" }}
           />

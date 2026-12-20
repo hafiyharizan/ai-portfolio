@@ -221,6 +221,7 @@ html {
 }
 
 body {
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
@@ -337,6 +338,18 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Phones: a full-viewport blend-mode layer and huge blurs are costly to
+   composite on every scroll frame, so tone the atmosphere down. */
+@media (max-width: 767px) {
+  .grain::before { display: none; }
+  .v2-blob { filter: blur(90px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-blob { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
 /* Glow card (keep for other sections) */
 .glow-card { position: relative; overflow: hidden; }
 .glow-card::before {
@@ -450,6 +463,8 @@ body {
     grid-template-rows: auto;
     gap: 10px;
   }
+  /* Reset tablet placements, otherwise cells spawn implicit narrow columns */
+  .about-bento > [class*="cell-"] { grid-column: 1 / -1; grid-row: auto; }
   .about-bento .cell-photo { min-height: 320px; }
 }
 

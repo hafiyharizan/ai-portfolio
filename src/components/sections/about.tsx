@@ -297,7 +297,7 @@ export function About() {
           {/* ── Photo ──────────────────────────────────────────────────── */}
           <BentoCard cellClass="cell-photo">
             <Image
-              src="/hero-avatar.png"
+              src="/hero-avatar.webp"
               alt="Hafiy Harizan"
               fill
               className="object-cover object-top"

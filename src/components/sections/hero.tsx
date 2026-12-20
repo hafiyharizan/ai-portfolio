@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { SITE_CONFIG } from "@/lib/constants";
-import { AskAIModal } from "@/components/ask-ai-modal";
-import { useBreakpoint } from "@/hooks/use-breakpoint";
+import dynamic from "next/dynamic";
+
+// The chat modal is only needed after a click: keep it out of the initial bundle.
+const AskAIModal = dynamic(
+  () => import("@/components/ask-ai-modal").then((m) => m.AskAIModal),
+  { ssr: false },
+);
 
 const HEADLINE = ["Hi,", "I'm", "Hafiy"];
 const STACK = [
@@ -20,18 +24,17 @@ type Module = {
   icoVariant: "accent" | "blue" | "green";
   name: string;
   ver: string;
-  desktopPos: React.CSSProperties;
-  mobilePos: React.CSSProperties;
+  /** Position classes: stacked layout by default, desktop overrides at ≥1101px. */
+  pos: string;
   delay: string;
-  hideOnMedium?: boolean;
 };
 
 const MODULES: Module[] = [
-  { key: "react",    ico: "R",  icoVariant: "accent", name: "react",      ver: "18.3",   desktopPos: { top: "-6%",    left: "-22%" },  mobilePos: { top: "-4%",    left: "-6%" },  delay: "-0.2s"  },
-  { key: "js",       ico: "JS", icoVariant: "green",  name: "javascript", ver: "ES2025", desktopPos: { top: "18%",    right: "-26%" }, mobilePos: { top: "30%",    right: "-8%" }, delay: "-1.4s"  },
-  { key: "opencode", ico: "◈",  icoVariant: "blue",   name: "opencode",   ver: "latest", desktopPos: { bottom: "24%", left: "-26%" },  mobilePos: { bottom: "22%", left: "-8%" },  delay: "-2.8s"  },
-  { key: "postgres", ico: "P",  icoVariant: "accent", name: "postgres",   ver: "16",     desktopPos: { top: "-8%",    right: "-18%" }, mobilePos: {},               delay: "-4.0s", hideOnMedium: true },
-  { key: "php",      ico: "P",  icoVariant: "blue",   name: "php",        ver: "8.3",    desktopPos: { top: "42%",    left: "-30%" },  mobilePos: {},               delay: "-5.2s", hideOnMedium: true },
+  { key: "react",    ico: "R",  icoVariant: "accent", name: "react",      ver: "18.3",   delay: "-0.2s", pos: "top-[-4%] left-[-6%] min-[1101px]:top-[-6%] min-[1101px]:left-[-22%]" },
+  { key: "js",       ico: "JS", icoVariant: "green",  name: "javascript", ver: "ES2025", delay: "-1.4s", pos: "top-[52%] right-[-8%] min-[1101px]:top-[18%] min-[1101px]:right-[-26%]" },
+  { key: "opencode", ico: "◈",  icoVariant: "blue",   name: "opencode",   ver: "latest", delay: "-2.8s", pos: "bottom-[22%] left-[-8%] min-[1101px]:bottom-[24%] min-[1101px]:left-[-26%]" },
+  { key: "postgres", ico: "P",  icoVariant: "accent", name: "postgres",   ver: "16",     delay: "-4.0s", pos: "hidden min-[1101px]:flex top-[-8%] right-[-18%]" },
+  { key: "php",      ico: "P",  icoVariant: "blue",   name: "php",        ver: "8.3",    delay: "-5.2s", pos: "hidden min-[1101px]:flex top-[42%] left-[-30%]" },
 ];
 
 const icoStyle: Record<Module["icoVariant"], React.CSSProperties> = {
@@ -49,10 +52,12 @@ function perthTime() {
 
 export function Hero() {
   const [modalOpen, setModalOpen] = useState(false);
+  // Mounted (closed) once the browser is idle or the button is approached, so
+  // its CSS open transition still plays on first click.
+  const [modalMounted, setModalMounted] = useState(false);
   const [clock, setClock]         = useState("--:--");
   const portraitRef = useRef<HTMLDivElement>(null);
   const rAFRef      = useRef(0);
-  const { isMedium, isSmall } = useBreakpoint();
 
   useEffect(() => {
     const updateClock = () => setClock(perthTime());
@@ -65,6 +70,18 @@ export function Hero() {
   }, []);
 
   useEffect(() => {
+    const mount = () => setModalMounted(true);
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(mount, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(mount, 2500);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    // Tilt only makes sense with a mouse; skip it on touch devices.
+    if (!window.matchMedia("(pointer: fine)").matches) return;
     function onMove(e: PointerEvent) {
       if (rAFRef.current) return;
       rAFRef.current = requestAnimationFrame(() => {
@@ -77,23 +94,17 @@ export function Hero() {
         rAFRef.current = 0;
       });
     }
-    window.addEventListener("pointermove", onMove);
-    return () => window.removeEventListener("pointermove", onMove);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(rAFRef.current);
+    };
   }, []);
-
-  const gridStyle: React.CSSProperties = isMedium
-    ? { gridTemplateColumns: "1fr", gap: 48, padding: isSmall ? "24px 20px 140px" : "36px 28px 140px", minHeight: "unset" }
-    : { gridTemplateColumns: "1.25fr 1fr", gap: 72, padding: "40px 48px 80px", minHeight: "calc(100vh - 72px)" };
-
-  const metricsStyle: React.CSSProperties = isSmall
-    ? { gridTemplateColumns: "1fr", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)" }
-    : { gridTemplateColumns: "repeat(3, 1fr)", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)" };
 
   return (
     <>
       <section
-        className="relative z-[2] mx-auto grid items-center"
-        style={{ maxWidth: 1440, ...gridStyle }}
+        className="relative z-[2] mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-5 pb-20 pt-6 min-[721px]:gap-12 min-[721px]:px-7 min-[721px]:pt-9 min-[1101px]:min-h-[calc(100svh-72px)] min-[1101px]:grid-cols-[1.25fr_1fr] min-[1101px]:gap-[72px] min-[1101px]:px-12 min-[1101px]:pb-20 min-[1101px]:pt-10"
         aria-label="Hero"
       >
         {/* ——— Left column ——— */}
@@ -168,14 +179,14 @@ export function Hero() {
 
           {/* Sub copy */}
           <p
-            className="v2-up mt-5 leading-[1.55]"
-            style={{ fontSize: isSmall ? 15 : 17, color: "var(--muted)", animationDelay: "0.75s", maxWidth: 540 }}
+            className="v2-up mt-5 max-w-[540px] text-[15px] leading-[1.55] min-[721px]:text-[17px]"
+            style={{ color: "var(--muted)", animationDelay: "0.75s" }}
           >
             I build across the{" "}
             <span style={{ color: "var(--foreground)", fontWeight: 500 }}>full stack</span>
             {" "}— from data pipelines and backend systems to the front-end users see.
             <br />
-            <span style={{ fontSize: isSmall ? 13 : 15, color: "var(--muted-foreground)", marginTop: 4, display: "inline-block" }}>
+            <span className="mt-1 inline-block text-[13px] min-[721px]:text-[15px]" style={{ color: "var(--muted-foreground)" }}>
               4+ years shipping production-grade work, now using{" "}
               <span style={{ color: "var(--accent)" }}>AI</span>
               {" "}to move faster and cover more ground.
@@ -184,8 +195,8 @@ export function Hero() {
 
           {/* Metrics strip */}
           <div
-            className="v2-up mt-7 grid py-4"
-            style={{ maxWidth: 540, animationDelay: "0.88s", ...metricsStyle }}
+            className="v2-up mt-7 grid max-w-[540px] grid-cols-3 border-y py-4"
+            style={{ animationDelay: "0.88s", borderColor: "var(--line)" }}
           >
             {[
               { v: "3M+",   k: "Customers served" },
@@ -194,17 +205,11 @@ export function Hero() {
             ].map((m, i) => (
               <div
                 key={m.k}
-                className="px-[18px]"
-                style={{
-                  borderLeft: !isSmall && i > 0 ? "1px solid var(--line)" : "none",
-                  borderTop: isSmall && i > 0 ? "1px solid var(--line)" : "none",
-                  paddingLeft: (!isSmall && i > 0) ? undefined : 0,
-                  paddingTop: isSmall && i > 0 ? 12 : undefined,
-                  paddingBottom: isSmall && i < 2 ? 12 : undefined,
-                }}
+                className={i > 0 ? "border-l px-3 min-[721px]:px-[18px]" : "pr-3 min-[721px]:pr-[18px]"}
+                style={{ borderColor: "var(--line)" }}
               >
                 <div
-                  className="flex items-baseline gap-1 text-2xl font-semibold"
+                  className="flex items-baseline gap-1 text-xl font-semibold min-[721px]:text-2xl"
                   style={{ letterSpacing: "-0.02em", color: "var(--accent)" }}
                 >
                   {m.v}
@@ -260,7 +265,13 @@ export function Hero() {
             </a>
 
             <button
-              onClick={() => setModalOpen(true)}
+              onClick={() => {
+                setModalMounted(true);
+                setModalOpen(true);
+              }}
+              onPointerEnter={() => setModalMounted(true)}
+              onFocus={() => setModalMounted(true)}
+              onTouchStart={() => setModalMounted(true)}
               className="relative inline-flex h-[46px] items-center gap-2.5 overflow-hidden rounded-[10px] border px-5 text-sm font-medium transition-all duration-200 hover:-translate-y-px"
               style={{
                 color: "var(--foreground)",
@@ -293,10 +304,9 @@ export function Hero() {
 
           </div>
 
-          {/* Stack ticker — hide on very small screens */}
-          {!isSmall && (
-            <div
-              className="v2-up mt-8 flex max-w-[600px] items-center gap-4 overflow-hidden"
+          {/* Stack ticker — hidden on very small screens */}
+          <div
+              className="v2-up mt-8 hidden max-w-[600px] items-center gap-4 overflow-hidden min-[721px]:flex"
               style={{ animationDelay: "1.15s" }}
             >
               <span
@@ -331,18 +341,14 @@ export function Hero() {
                   ))}
                 </div>
               </div>
-            </div>
-          )}
+          </div>
         </div>
 
         {/* ——— Right column: portrait ——— */}
-        <div
-          className="flex items-center justify-center"
-          style={isMedium ? { order: -1 } : {}}
-        >
+        <div className="order-first flex items-center justify-center min-[1101px]:order-none">
           <div
-            className="relative"
-            style={{ width: isMedium ? "min(340px, 80vw)" : "min(420px, 100%)", perspective: 1400 }}
+            className="relative w-[min(280px,68vw)] min-[721px]:w-[min(340px,80vw)] min-[1101px]:w-[min(420px,100%)]"
+            style={{ perspective: 1400 }}
           >
             <div
               ref={portraitRef}
@@ -363,18 +369,15 @@ export function Hero() {
                   boxShadow: "var(--portrait-shadow)",
                 }}
               >
-                {/* Static fallback — always rendered, video plays on top */}
-                <img
-                  src="/hero-avatar.png"
-                  alt="Hafiy Harizan"
-                  className="absolute inset-0 h-full w-full object-cover object-center"
-                  style={{ filter: "saturate(1.05) contrast(1.04)" }}
-                />
+                {/* Poster is the video's first frame, so there's no visual swap when it starts */}
                 <video
                   autoPlay
                   muted
                   loop
                   playsInline
+                  preload="auto"
+                  poster="/hero-avatar-poster.webp"
+                  aria-label="Animated portrait of Hafiy Harizan"
                   className="absolute inset-0 h-full w-full object-cover object-center"
                   style={{ filter: "saturate(1.05) contrast(1.04)" }}
                 >
@@ -451,15 +454,11 @@ export function Hero() {
               ))}
 
               {/* Floating module badges */}
-              {MODULES.map((m) => {
-                if (isMedium && m.hideOnMedium) return null;
-                const pos = isMedium ? m.mobilePos : m.desktopPos;
-                return (
+              {MODULES.map((m) => (
                   <div
                     key={m.key}
-                    className="absolute z-[6] flex items-center gap-2.5 rounded-[10px] px-3.5 py-2.5"
+                    className={`absolute z-[6] flex items-center gap-2 rounded-[10px] px-2.5 py-2 min-[721px]:gap-2.5 min-[721px]:px-3.5 min-[721px]:py-2.5 ${m.pos}`}
                     style={{
-                      ...pos,
                       fontFamily: "var(--font-jb-mono)",
                       fontSize: 11,
                       color: "var(--foreground)",
@@ -480,14 +479,13 @@ export function Hero() {
                     <span className="font-medium">{m.name}</span>
                     <span style={{ color: "var(--muted-foreground)", fontSize: 10 }}>{m.ver}</span>
                   </div>
-                );
-              })}
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      <AskAIModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
+      {modalMounted && <AskAIModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />}
     </>
   );
 }

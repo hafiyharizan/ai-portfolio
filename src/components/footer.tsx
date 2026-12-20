@@ -26,7 +26,7 @@ export function Footer() {
 
   return (
     <footer
-      className="pointer-events-none fixed bottom-0 left-0 right-0 z-[5] flex items-center justify-between px-10 py-3.5"
+      className="pointer-events-none fixed bottom-0 left-0 right-0 z-[5] flex items-center justify-between px-5 py-2.5 sm:px-10 sm:py-3.5"
       style={{
         fontFamily: "var(--font-jb-mono)",
         fontSize: 10,
@@ -39,17 +39,17 @@ export function Footer() {
       }}
       role="contentinfo"
     >
-      <div className="flex items-center gap-5">
+      <div className="flex items-center gap-3 sm:gap-5">
         <span>© 2026</span>
         <span style={{ opacity: 0.4 }}>·</span>
         <span>PER {clock}</span>
-        <span style={{ opacity: 0.4 }}>·</span>
-        <span>v2.0.0</span>
+        <span className="hidden sm:inline" style={{ opacity: 0.4 }}>·</span>
+        <span className="hidden sm:inline">v2.0.0</span>
       </div>
-      <div className="flex items-center gap-5">
-        <span>github.com/hafiyharizan</span>
-        <span style={{ opacity: 0.4 }}>·</span>
-        <span>↓ scroll for work</span>
+      <div className="flex items-center gap-3 sm:gap-5">
+        <span className="truncate">github.com/hafiyharizan</span>
+        <span className="hidden md:inline" style={{ opacity: 0.4 }}>·</span>
+        <span className="hidden md:inline">↓ scroll for work</span>
       </div>
     </footer>
   );
