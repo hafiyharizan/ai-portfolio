@@ -125,7 +125,7 @@ export function Hero() {
               className="h-1.5 w-1.5 shrink-0 rounded-full"
               style={{ background: "var(--accent)", boxShadow: "0 0 10px var(--accent)" }}
             />
-            <span>Software Engineer</span>
+            <span>Senior Software Engineer</span>
             <span style={{ color: "var(--muted-foreground)" }}>/</span>
             <span>Full-stack</span>
             <span style={{ color: "var(--muted-foreground)" }}>/</span>

@@ -1,8 +1,8 @@
 export const SITE_CONFIG = {
   name: "Hafiy Harizan",
-  title: "Hafiy Harizan — Software & Data Engineer",
+  title: "Hafiy Harizan — Senior Software Engineer",
   description:
-    "Perth-based software engineer with 4+ years designing, building and running production data platforms, ETL pipelines and backend services. Currently engineering HR data feeds and analytics at WA Health; previously built platforms processing network data for 3M+ customers at Telekom Malaysia.",
+    "Perth-based senior software engineer with 4+ years designing, building and running production data platforms, ETL pipelines and backend services. Now on the Data Mesh Platform team at IMDEX; previously built HR data feeds and analytics at WA Health and platforms processing network data for 3M+ customers at Telekom Malaysia.",
   url: "https://hafiy.dev",
   email: "hafiyharizan@gmail.com",
   phone: "+61 402 565 496",
@@ -160,15 +160,23 @@ export const PROFESSIONAL_PROJECTS = [
 
 export const EXPERIENCE = [
   {
+    title: "Senior Software Engineer",
+    company: "IMDEX",
+    period: "December 2026 – Present",
+    description: [
+      "Joined the Data Mesh Platform team, building the shared platform that lets domain teams publish, discover and consume data as products.",
+    ],
+  },
+  {
     title: "Business Systems Administrator (Data Analyst)",
     company: "Health Support Services, WA Health",
-    period: "June 2026 – Present",
+    period: "June 2026 – November 2026",
     description: [
-      "Designing and building a daily data feed that consolidates approved extended leave from three HR systems, so ICT can pause Microsoft 365 licences and park Teams numbers automatically.",
+      "Designed and built a daily data feed that consolidates approved extended leave from three HR systems, so ICT can pause Microsoft 365 licences and park Teams numbers automatically.",
       "Designed the GitHub organisation for a 12-analyst team, including repository structure, topic tagging and Power BI version control with .pbip, and took it from pilot to adoption.",
-      "Write SQL against Oracle HR data warehouses and build workforce analytics models covering headcount, FTE, turnover, leave and recruitment.",
-      "Automate data preparation, validation and refresh steps with Python, reducing manual handling in recurring reporting.",
-      "Build Power BI models and DAX for senior leadership and operational teams.",
+      "Wrote SQL against Oracle HR data warehouses and built workforce analytics models covering headcount, FTE, turnover, leave and recruitment.",
+      "Automated data preparation, validation and refresh steps with Python, reducing manual handling in recurring reporting.",
+      "Built Power BI models and DAX for senior leadership and operational teams.",
     ],
   },
   {

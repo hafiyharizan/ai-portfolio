@@ -29,12 +29,15 @@ const jbMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
   alternates: { canonical: "/" },
-  title: "Hafiy Harizan — Software Engineer",
+  title: "Hafiy Harizan — Senior Software Engineer",
   description:
-    "Perth-based software engineer with 4+ years building production data platforms, ETL pipelines and backend services. Currently at WA Health; previously Telekom Malaysia.",
+    "Perth-based senior software engineer with 4+ years building production data platforms, ETL pipelines and backend services. Now on the Data Mesh Platform team at IMDEX; previously WA Health and Telekom Malaysia.",
   keywords: [
     "Hafiy Harizan",
+    "Senior Software Engineer",
     "Software Engineer",
+    "Data Mesh",
+    "IMDEX",
     "Data Engineer",
     "Data Platform",
     "ETL",
@@ -53,16 +56,16 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_AU",
     url: SITE_CONFIG.url,
-    title: "Hafiy Harizan — Software & Data Engineer",
+    title: "Hafiy Harizan — Senior Software Engineer",
     description:
-      "Software engineer in Perth building production data platforms, ETL pipelines and backend services. 4+ years across WA Health and Telekom Malaysia.",
+      "Senior software engineer in Perth on the Data Mesh Platform team at IMDEX. 4+ years building production data platforms, ETL pipelines and backend services across IMDEX, WA Health and Telekom Malaysia.",
     siteName: "Hafiy Harizan",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hafiy Harizan — Software & Data Engineer",
+    title: "Hafiy Harizan — Senior Software Engineer",
     description:
-      "Software engineer in Perth building production data platforms, ETL pipelines and backend services. 4+ years across WA Health and Telekom Malaysia.",
+      "Senior software engineer in Perth on the Data Mesh Platform team at IMDEX. 4+ years building production data platforms, ETL pipelines and backend services across IMDEX, WA Health and Telekom Malaysia.",
   },
   robots: { index: true, follow: true },
 };

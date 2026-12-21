@@ -37,11 +37,11 @@ describe("routeQuestion", () => {
     expect(result.category).toBe("experience");
   });
 
-  it("current employer question routes to canned experience mentioning WA Health", () => {
+  it("current employer question routes to canned experience mentioning IMDEX", () => {
     const result = routeQuestion("Where does he work now?");
     expect(result.source).toBe("canned");
     expect(result.category).toBe("experience");
-    expect(result.response).toContain("WA Health");
+    expect(result.response).toContain("IMDEX");
   });
 
   it("unlisted technology question goes to ai, not a canned answer", () => {

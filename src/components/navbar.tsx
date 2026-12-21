@@ -49,7 +49,7 @@ export function Navbar() {
               animation: "pulse-ok 2s ease-in-out infinite",
             }}
           />
-          {contactHover ? "Contact me" : "Open to work"}
+          {contactHover ? "Contact me" : "Say hello"}
         </a>
 
         {/* Center: pill nav — desktop */}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
-import { MapPin, GraduationCap, Briefcase, Cpu, Bike, Fish } from "lucide-react";
+import { MapPin, GraduationCap, Briefcase, Cpu, Bike, Fish, Printer } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { cn } from "@/lib/utils";
 import { EASE_OUT_QUART } from "@/lib/motion";
@@ -229,6 +229,13 @@ const INTERESTS = [
     bg: "rgba(6,182,212,0.12)",
     fg: "#22d3ee",
   },
+  {
+    Icon: Printer,
+    label: "3D Printing",
+    blurb: "Designing, slicing and printing parts",
+    bg: "rgba(168,85,247,0.12)",
+    fg: "#c084fc",
+  },
 ] as const;
 
 function InterestItem({
@@ -329,7 +336,7 @@ export function About() {
             >
               About Me
             </p>
-            <AnimatedSummary text="Engineer at the intersection of software and data. I build end-to-end systems — robust pipelines, scalable APIs, and clean interfaces. 4+ years in production: data platforms serving 3M+ customers at Telekom Malaysia, and now HR data feeds and analytics at WA Health." />
+            <AnimatedSummary text="Engineer at the intersection of software and data. I build end-to-end systems — robust pipelines, scalable APIs, and clean interfaces. 4+ years in production: data platforms serving 3M+ customers at Telekom Malaysia, HR data feeds and analytics at WA Health, and now the Data Mesh Platform team at IMDEX." />
           </BentoCard>
 
           {/* ── Experience counter ─────────────────────────────────────── */}

@@ -40,7 +40,7 @@ export function isVetoed(input: string): boolean {
 export const CATEGORIES: Record<string, CategoryConfig> = {
   intro: {
     response:
-      "Hafiy Harizan is a software engineer based in Perth, Australia, with 4+ years designing, building and running production data platforms, ETL pipelines and backend services. He currently works at Health Support Services, WA Health, as a Business Systems Administrator (Data Analyst), building HR data feeds and workforce analytics. Before that he spent four years at Telekom Malaysia building data platforms that processed network data for 3M+ customers. He works mainly in Python, PHP and SQL, with JavaScript and TypeScript front ends.",
+      "Hafiy Harizan is a senior software engineer based in Perth, Australia, with 4+ years designing, building and running production data platforms, ETL pipelines and backend services. He currently works at IMDEX as a Senior Software Engineer on the Data Mesh Platform team. Before that he built HR data feeds and workforce analytics at Health Support Services, WA Health, and spent four years at Telekom Malaysia building data platforms that processed network data for 3M+ customers. He works mainly in Python, PHP and SQL, with JavaScript and TypeScript front ends.",
     phrases: [
       { text: "who is hafiy", weight: 4 },
       { text: "tell me about hafiy", weight: 4 },
@@ -115,7 +115,7 @@ export const CATEGORIES: Record<string, CategoryConfig> = {
   },
   experience: {
     response:
-      "Hafiy currently works at Health Support Services, WA Health (June 2026 to present) as a Business Systems Administrator (Data Analyst), building HR data feeds from Oracle, Python automation and Power BI models, and he set up Git-based version control for a 12-analyst team. Before that he was at Telekom Malaysia from 2021 to June 2025: Trainee, then Network Geospatial Visualisation Solution Engineer (2022–2024), then Visualisation & Software Engineer (2024–2025), building data platforms and ETL pipelines that processed network data for 3M+ customers.",
+      "Hafiy currently works at IMDEX (since December 2026) as a Senior Software Engineer on the Data Mesh Platform team. Before that he was a Business Systems Administrator (Data Analyst) at Health Support Services, WA Health (June to November 2026), building HR data feeds from Oracle, Python automation and Power BI models, and he set up Git-based version control for a 12-analyst team. Before that he was at Telekom Malaysia from 2021 to June 2025: Trainee, then Network Geospatial Visualisation Solution Engineer (2022–2024), then Visualisation & Software Engineer (2024–2025), building data platforms and ETL pipelines that processed network data for 3M+ customers.",
     phrases: [
       { text: "work experience", weight: 5.5 },
       { text: "where has hafiy worked", weight: 4 },
@@ -134,12 +134,13 @@ export const CATEGORIES: Record<string, CategoryConfig> = {
       { text: "career", weight: 2 },
       { text: "telekom", weight: 3 },
       { text: "wa health", weight: 3 },
+      { text: "imdex", weight: 3 },
       { text: "role", weight: 0.5 },
     ],
   },
   contact: {
     response:
-      "Hafiy is based in Perth, Australia. You can reach him at hafiyharizan@gmail.com or on LinkedIn at linkedin.com/in/hafiyharizan. He's interested in mid to senior software engineering roles on data platform teams in Perth.",
+      "Hafiy is based in Perth, Australia. You can reach him at hafiyharizan@gmail.com or on LinkedIn at linkedin.com/in/hafiyharizan. He's currently a Senior Software Engineer at IMDEX and is always happy to talk about data platforms and side projects.",
     phrases: [
       { text: "how to contact", weight: 4.5 },
       { text: "how to reach", weight: 4.5 },
@@ -159,7 +160,7 @@ export const CATEGORIES: Record<string, CategoryConfig> = {
   },
   hire: {
     response:
-      "Hafiy brings 4+ years of building and running production data systems. At Telekom Malaysia he built a data mart processing millions of records a day, automated regulatory reporting to 100% on-time submissions with about 50% less manual work, and built a FastAPI data platform that cut data retrieval from hours to minutes. At WA Health he integrates data from multiple HR systems and led a 12-analyst team's move to Git. He cares about clean, maintainable code and reliable automation.",
+      "Hafiy brings 4+ years of building and running production data systems. At Telekom Malaysia he built a data mart processing millions of records a day, automated regulatory reporting to 100% on-time submissions with about 50% less manual work, and built a FastAPI data platform that cut data retrieval from hours to minutes. At WA Health he integrated data from multiple HR systems and led a 12-analyst team's move to Git. He now works on the Data Mesh Platform team at IMDEX as a Senior Software Engineer. He cares about clean, maintainable code and reliable automation.",
     phrases: [
       { text: "why hire hafiy", weight: 4.5 },
       { text: "why should we hire", weight: 4.5 },
@@ -176,7 +177,7 @@ export const CATEGORIES: Record<string, CategoryConfig> = {
   },
   recruiter: {
     response:
-      "Hafiy is based in Perth, Australia, and currently works at WA Health. He's looking for a mid to senior software engineering role on a data platform team and is happy to discuss requirements and timelines. The best way to reach him is at hafiyharizan@gmail.com.",
+      "Hafiy is based in Perth, Australia, and currently works at IMDEX as a Senior Software Engineer on the Data Mesh Platform team. He isn't actively looking for a new role, but he's happy to chat. The best way to reach him is at hafiyharizan@gmail.com.",
     phrases: [
       { text: "currently looking", weight: 4 },
       { text: "open to opportunities", weight: 4 },
