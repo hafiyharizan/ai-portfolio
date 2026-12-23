@@ -1,30 +1,38 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { EXPERIENCE } from "@/lib/constants";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { DataMesh } from "@/components/ui/data-mesh";
 
 const ROLE_META = [
   {
     idx: "01", year: "2026",
+    metric: "Senior", metricSub: "data mesh platform team",
+    highlight: true,
+    tags: ["Data Mesh", "Data Platform", "Data Products"],
+  },
+  {
+    idx: "02", year: "2026",
     metric: "12", metricSub: "analysts moved to Git",
     highlight: true,
     tags: ["Python", "SQL", "Oracle", "Power BI", "DAX", "GitHub"],
   },
   {
-    idx: "02", year: "2024",
+    idx: "03", year: "2024",
     metric: "3M+", metricSub: "customers served",
     highlight: true,
     tags: ["PHP", "JavaScript", "SQL", "AmCharts", "GeoServer", "ML integration"],
   },
   {
-    idx: "03", year: "2022",
+    idx: "04", year: "2022",
     metric: "~20%", metricSub: "better route planning",
     highlight: true,
     tags: ["FME", "Bash", "PostgreSQL", "MariaDB", "GeoServer", "Tableau"],
   },
   {
-    idx: "04", year: "2021",
+    idx: "05", year: "2021",
     metric: "2021", metricSub: "where it began",
     highlight: false,
     tags: ["Python", "SQL", "Data Analytics"],
@@ -32,27 +40,31 @@ const ROLE_META = [
 ] as const;
 
 export function Experience() {
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+  // The timeline draws itself as you scroll through the roles.
+  const { scrollYProgress } = useScroll({ target: timelineRef, offset: ["start 75%", "end 60%"] });
+  const drawn = useSpring(scrollYProgress, { stiffness: 120, damping: 28, restDelta: 0.001 });
 
   return (
     <section id="experience" className="px-4 py-24 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <SectionHeading label="Experience" title="Career trajectory" align="left" />
 
-        <div className="relative">
+        <div ref={timelineRef} className="relative">
 
-          {/* Vertical line — draws top to bottom on scroll */}
+          {/* Vertical line — follows scroll progress */}
           <motion.div
             className="absolute w-px"
             style={{
               left: 27,
               top: 34,
+              height: "calc(100% - 68px)",
+              transformOrigin: "top",
+              scaleY: reducedMotion ? 1 : drawn,
               background: "linear-gradient(to bottom, var(--accent) 0%, var(--accent-hot) 50%, var(--accent) 100%)",
-              opacity: 0.4,
+              opacity: 0.55,
             }}
-            initial={{ height: 0 }}
-            whileInView={{ height: "calc(100% - 68px)" }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
           />
 
           <div className="space-y-3">
@@ -158,6 +170,8 @@ export function Experience() {
                             </span>
                           )}
                         </div>
+
+                        {i === 0 && <DataMesh className="hidden w-full sm:my-3 sm:block" />}
 
                         <div>
                           <div

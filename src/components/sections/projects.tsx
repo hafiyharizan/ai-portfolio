@@ -10,17 +10,17 @@ import { PERSONAL_PROJECTS, PROFESSIONAL_PROJECTS } from "@/lib/constants";
 const HIDDEN_PROJECTS = ["FishScout", "NDM"];
 
 const LOCAL_IMAGES: Record<string, string> = {
-  "Nayla":         "/projects/nayla.jpg",
-  "ChoreQuest":    "/projects/chorequest.png",
-  "FridgeBoard":   "/projects/fridgeboard.png",
-  "Salasilah":     "/projects/salasilah.png",
-  "ApplySmart AI": "/projects/applysmartai.png",
-  "Surau Elmina Valley": "/projects/surau.jpg",
+  "Nayla":         "/projects/nayla.webp",
+  "ChoreQuest":    "/projects/chorequest.webp",
+  "FridgeBoard":   "/projects/fridgeboard.webp",
+  "Salasilah":     "/projects/salasilah.webp",
+  "ApplySmart AI": "/projects/applysmartai.webp",
+  "Surau Elmina Valley": "/projects/surau.webp",
   "HRPlus Ops":    "/projects/hrplus.svg",
   "NurseWest BCP": "/projects/nursewest.svg",
-  "DREAM":         "/projects/dream.png",
-  "FIVE":          "/projects/five.jpg",
-  "MSQoS":         "/projects/msqos.jpg",
+  "DREAM":         "/projects/dream.webp",
+  "FIVE":          "/projects/five.webp",
+  "MSQoS":         "/projects/msqos.webp",
 };
 
 function imgSrc(name: string) {
@@ -103,6 +103,8 @@ function ProjectCard({ item }: { item: GridItem }) {
         <img
           src={item.imageSrc}
           alt={item.title}
+          loading="lazy"
+          decoding="async"
           onError={(e) => {
             const img = e.currentTarget;
             if (!img.src.includes("picsum")) {

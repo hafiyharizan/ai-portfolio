@@ -81,9 +81,9 @@ export function Contact() {
   };
 
   const statusRows: { k: string; v: string; accent?: boolean }[] = [
-    { k: "role", v: "Software Engineer · data platforms" },
+    { k: "role", v: `${current.title} · Data Mesh Platform` },
     { k: "now", v: `${current.company}` },
-    { k: "seeking", v: "Mid–senior SWE roles, data platform teams", accent: true },
+    { k: "open to", v: "Chatting about data platforms & side projects", accent: true },
     { k: "stack", v: "Python · SQL · Oracle · PostgreSQL · Power BI · Docker" },
     { k: "based", v: "Perth, WA · AWST (UTC+8)" },
   ];
@@ -159,8 +159,9 @@ export function Contact() {
                 className="mt-5 max-w-[46ch] leading-relaxed"
                 style={{ fontSize: 16, color: "var(--muted)" }}
               >
-                I&apos;m looking for mid to senior software engineering roles on data
-                platform teams in Perth. Email is the best way to reach me.
+                I&apos;m a senior software engineer on the Data Mesh Platform team at
+                IMDEX. Always happy to talk data platforms, side projects or
+                collaborations. Email is the best way to reach me.
               </motion.p>
 
               {/* Email block */}

@@ -189,6 +189,8 @@ export function FocusRail({
                   <img
                     src={item.imageSrc}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       const img = e.currentTarget;
                       if (!img.src.includes("picsum")) {

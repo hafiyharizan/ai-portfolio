@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, Grid3X3 } from "lucide-react";
-import * as THREE from "three";
+import type * as ThreeNS from "three";
+
+type Three = typeof ThreeNS;
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SKILLS } from "@/lib/constants";
 import { GLOBE_TECHS, fibSphereUnit } from "@/lib/globe-techs";
@@ -11,9 +13,9 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 const skillGroups = Object.entries(SKILLS);
 const skillCount = skillGroups.reduce((total, [, skills]) => total + skills.length, 0);
 
-function makeLatitude(radius: number, y: number, segments = 160) {
+function makeLatitude(THREE: Three, radius: number, y: number, segments = 160) {
   const ringRadius = Math.sqrt(Math.max(0, radius * radius - y * y));
-  const points: THREE.Vector3[] = [];
+  const points: ThreeNS.Vector3[] = [];
   for (let i = 0; i <= segments; i++) {
     const a = (i / segments) * Math.PI * 2;
     points.push(new THREE.Vector3(Math.cos(a) * ringRadius, y, Math.sin(a) * ringRadius));
@@ -21,8 +23,8 @@ function makeLatitude(radius: number, y: number, segments = 160) {
   return new THREE.BufferGeometry().setFromPoints(points);
 }
 
-function makeMeridian(radius: number, rotationY: number, segments = 160) {
-  const points: THREE.Vector3[] = [];
+function makeMeridian(THREE: Three, radius: number, rotationY: number, segments = 160) {
+  const points: ThreeNS.Vector3[] = [];
   for (let i = 0; i <= segments; i++) {
     const a = (i / segments) * Math.PI * 2;
     points.push(new THREE.Vector3(Math.sin(a) * radius, Math.cos(a) * radius, 0));
@@ -47,10 +49,45 @@ export function Skills() {
     const safeContainer: HTMLDivElement = container;
     const safeCanvas: HTMLCanvasElement = canvas;
 
-    const W = container.clientWidth;
-    const H = container.clientHeight;
-    if (W === 0 || H === 0) return;
-    const R = Math.min(W, H) * 0.365;
+    // three.js is heavy: only download and start it once the globe is about to
+    // scroll into view, and stop rendering while it is off-screen.
+    let disposed = false;
+    let inView = false;
+    let teardown: (() => void) | null = null;
+    let resume: (() => void) | null = null;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && !teardown) {
+          teardown = () => {}; // mark as loading
+          import("three").then((THREE) => {
+            if (disposed) return;
+            teardown = init(THREE);
+          });
+        } else if (inView) {
+          resume?.();
+        }
+      },
+      { rootMargin: "300px 0px" },
+    );
+    io.observe(container);
+
+    return () => {
+      disposed = true;
+      io.disconnect();
+      teardown?.();
+    };
+
+    function init(THREE: Three): () => void {
+    const container = safeContainer;
+    const canvas = safeCanvas;
+    const W = safeContainer.clientWidth;
+    const H = safeContainer.clientHeight;
+    if (W === 0 || H === 0) return () => {};
+    // World-space radius: the camera frustum is fixed, so a constant radius
+    // keeps the globe the same proportion of its box at every screen size.
+    const R = 182;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // ── Scene ──
@@ -122,11 +159,11 @@ export function Skills() {
     });
 
     [-0.52, 0, 0.52].forEach((ratio) => {
-      gridGroup.add(new THREE.Line(makeLatitude(R * 1.004, R * ratio), lineMaterial));
+      gridGroup.add(new THREE.Line(makeLatitude(THREE, R * 1.004, R * ratio), lineMaterial));
     });
 
     for (let i = 0; i < 6; i++) {
-      gridGroup.add(new THREE.Line(makeMeridian(R * 1.006, (i / 6) * Math.PI), lineMaterial));
+      gridGroup.add(new THREE.Line(makeMeridian(THREE, R * 1.006, (i / 6) * Math.PI), lineMaterial));
     }
     globeGroup.add(gridGroup);
 
@@ -336,6 +373,10 @@ export function Skills() {
     let rafId = 0;
 
     function animate() {
+      if (!inView) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(animate);
 
       if (!dragging) {
@@ -416,9 +457,13 @@ export function Skills() {
       renderer.render(scene, camera);
     }
 
+    resume = () => {
+      if (!rafId) animate();
+    };
     animate();
 
     return () => {
+      resume = null;
       cancelAnimationFrame(rafId);
       safeCanvas.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
@@ -427,7 +472,7 @@ export function Skills() {
 
       // Dispose all GPU resources in the scene graph
       scene.traverse((obj) => {
-        const mesh = obj as THREE.Mesh;
+        const mesh = obj as ThreeNS.Mesh;
         if (mesh.geometry) mesh.geometry.dispose();
         if (mesh.material) {
           if (Array.isArray(mesh.material)) mesh.material.forEach((m) => m.dispose());
@@ -439,6 +484,7 @@ export function Skills() {
       pins.forEach(({ el }) => el.remove());
       tooltipEl.remove();
     };
+    }
   }, []);
 
   return (
@@ -456,7 +502,7 @@ export function Skills() {
           />
           <canvas
             ref={canvasRef}
-            className="relative z-10 h-full w-full drop-shadow-[0_30px_70px_rgba(23,34,95,0.22)]"
+            className="relative z-10 h-full w-full touch-pan-y drop-shadow-[0_30px_70px_rgba(23,34,95,0.22)]"
             style={{
               WebkitMaskImage:
                 "radial-gradient(circle at 50% 50%, #000 0 70%, rgba(0,0,0,0.82) 76%, transparent 84%)",

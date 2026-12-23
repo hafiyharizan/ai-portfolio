@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
-import { MapPin, GraduationCap, Briefcase, Cpu, Bike, Fish } from "lucide-react";
+import { MapPin, GraduationCap, Briefcase, Cpu, Bike, Fish, Printer } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { cn } from "@/lib/utils";
 import { EASE_OUT_QUART } from "@/lib/motion";
@@ -71,9 +71,13 @@ function PerthClock() {
   const [tick, setTick] = useState<Date | null>(null);
 
   useEffect(() => {
-    setTick(new Date());
-    const id = setInterval(() => setTick(new Date()), 1000);
-    return () => clearInterval(id);
+    const update = () => setTick(new Date());
+    const first = setTimeout(update, 0);
+    const id = setInterval(update, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, []);
 
   const parts = tick
@@ -229,6 +233,13 @@ const INTERESTS = [
     bg: "rgba(6,182,212,0.12)",
     fg: "#22d3ee",
   },
+  {
+    Icon: Printer,
+    label: "3D Printing",
+    blurb: "Designing, slicing and printing parts",
+    bg: "rgba(168,85,247,0.12)",
+    fg: "#c084fc",
+  },
 ] as const;
 
 function InterestItem({
@@ -297,12 +308,11 @@ export function About() {
           {/* ── Photo ──────────────────────────────────────────────────── */}
           <BentoCard cellClass="cell-photo">
             <Image
-              src="/hero-avatar.png"
+              src="/hero-avatar.webp"
               alt="Hafiy Harizan"
               fill
               className="object-cover object-top"
               sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-              priority
             />
             {/* Name overlay */}
             <div
@@ -315,8 +325,8 @@ export function About() {
               <p className="text-lg font-bold tracking-tight text-white">
                 Hafiy Harizan
               </p>
-              <p className="text-sm" style={{ color: "rgba(255,255,255,0.55)" }}>
-                Software &amp; Data Engineer · Perth, AU
+              <p className="text-sm" style={{ color: "rgba(255,255,255,0.78)" }}>
+                Senior Software Engineer · Perth, AU
               </p>
             </div>
           </BentoCard>
@@ -329,7 +339,7 @@ export function About() {
             >
               About Me
             </p>
-            <AnimatedSummary text="Engineer at the intersection of software and data. I build end-to-end systems — robust pipelines, scalable APIs, and clean interfaces. 4+ years in production: data platforms serving 3M+ customers at Telekom Malaysia, and now HR data feeds and analytics at WA Health." />
+            <AnimatedSummary text="Engineer at the intersection of software and data. I build end-to-end systems — robust pipelines, scalable APIs, and clean interfaces. 4+ years in production: data platforms serving 3M+ customers at Telekom Malaysia, HR data feeds and analytics at WA Health, and now the Data Mesh Platform team at IMDEX." />
           </BentoCard>
 
           {/* ── Experience counter ─────────────────────────────────────── */}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { SITE_CONFIG } from "@/lib/constants";
 import { ThemePicker } from "@/components/theme-picker";
 
@@ -8,6 +9,7 @@ const NAV_ITEMS = [
   { label: "Home",     href: "#" },
   { label: "About",    href: "#about" },
   { label: "Projects", href: "#projects" },
+  { label: "Experience", href: "#experience" },
   { label: "Skills",   href: "#skills" },
   { label: "Contact",  href: "#contact" },
 ];
@@ -15,6 +17,32 @@ const NAV_ITEMS = [
 export function Navbar() {
   const [menuOpen, setMenuOpen]         = useState(false);
   const [contactHover, setContactHover] = useState(false);
+  const [active, setActive]             = useState("#");
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 32, restDelta: 0.001 });
+
+  // Highlight whichever linked section crosses the middle of the viewport.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id ? `#${entry.target.id}` : "#");
+        }
+      },
+      { rootMargin: "-45% 0px -55% 0px" },
+    );
+    document
+      .querySelectorAll('main section[id], main section[aria-label="Hero"]')
+      .forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   return (
     <header
@@ -27,7 +55,10 @@ export function Navbar() {
     >
       <div className="flex h-[64px] items-center justify-between px-5 sm:px-10">
 
-        {/* Left: open to work / contact me */}
+        {/* Left: name on mobile, contact pill on desktop */}
+        <a href="#" className="text-[15px] font-semibold tracking-tight md:hidden" style={{ color: "var(--foreground)" }}>
+          Hafiy<span style={{ color: "var(--accent)" }}>.</span>
+        </a>
         <a
           href={`mailto:${SITE_CONFIG.email}`}
           className="hidden md:inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm transition-all duration-200"
@@ -49,7 +80,7 @@ export function Navbar() {
               animation: "pulse-ok 2s ease-in-out infinite",
             }}
           />
-          {contactHover ? "Contact me" : "Open to work"}
+          {contactHover ? "Contact me" : "Say hello"}
         </a>
 
         {/* Center: pill nav — desktop */}
@@ -65,22 +96,18 @@ export function Navbar() {
             <li key={href}>
               <a
                 href={href}
-                className="inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-150"
-                style={{ color: "var(--muted)", fontSize: 14 }}
-                onMouseEnter={(e) => {
-                  const el = e.currentTarget as HTMLElement;
-                  el.style.background = "var(--background)";
-                  el.style.color = "var(--foreground)";
-                  el.style.boxShadow = "0 1px 4px rgba(0,0,0,0.08)";
-                }}
-                onMouseLeave={(e) => {
-                  const el = e.currentTarget as HTMLElement;
-                  el.style.background = "";
-                  el.style.color = "var(--muted)";
-                  el.style.boxShadow = "";
-                }}
+                aria-current={active === href ? "true" : undefined}
+                className="relative inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium text-muted transition-colors duration-150 hover:text-foreground aria-[current]:text-foreground lg:px-4"
               >
-                {label}
+                {active === href && (
+                  <motion.span
+                    layoutId="nav-active"
+                    className="absolute inset-0 rounded-full border"
+                    style={{ background: "var(--control-active-bg)", borderColor: "var(--accent-line)" }}
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span className="relative">{label}</span>
               </a>
             </li>
           ))}
@@ -126,11 +153,23 @@ export function Navbar() {
         </div>
       </div>
 
+      {/* Reading progress */}
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-x-0 -bottom-px h-[2px] origin-left"
+        style={{ scaleX: progress, background: "linear-gradient(90deg, var(--accent), var(--accent-hot))" }}
+      />
+
       {/* Mobile drawer */}
+      <AnimatePresence>
       {menuOpen && (
-        <nav
-          className="border-t px-5 py-4 md:hidden"
-          style={{ borderColor: "var(--line)", background: "var(--drawer-bg)", backdropFilter: "blur(12px)" }}
+        <motion.nav
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute inset-x-0 top-full max-h-[calc(100svh-64px)] overflow-y-auto border-y px-5 py-4 md:hidden"
+          style={{ borderColor: "var(--line)", background: "var(--background)" }}
           aria-label="Mobile navigation"
         >
           {NAV_ITEMS.map(({ label, href }) => (
@@ -142,26 +181,25 @@ export function Navbar() {
               style={{
                 fontFamily: "var(--font-jb-mono)",
                 fontSize: 13,
-                color: "var(--muted)",
+                color: active === href ? "var(--accent)" : "var(--muted)",
                 borderBottom: "1px solid var(--line)",
               }}
             >
               {label}
             </a>
           ))}
-          <div className="mt-4 pt-1 pb-2">
-            <ThemePicker />
-          </div>
+          <ThemePicker mode="mobile" />
           <a
             href={`mailto:${SITE_CONFIG.email}`}
-            className="mt-2 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"
+            className="mt-5 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"
             style={{ borderColor: "var(--line-strong)", background: "var(--bg-soft)", color: "var(--muted)", fontFamily: "var(--font-jb-mono)", fontSize: 12 }}
           >
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--ok)", boxShadow: "0 0 8px var(--ok)" }} />
             Contact me
           </a>
-        </nav>
+        </motion.nav>
       )}
+      </AnimatePresence>
     </header>
   );
 }
