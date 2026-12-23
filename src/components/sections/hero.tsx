@@ -31,7 +31,7 @@ type Module = {
 
 const MODULES: Module[] = [
   { key: "react",    ico: "R",  icoVariant: "accent", name: "react",      ver: "18.3",   delay: "-0.2s", pos: "top-[-4%] left-[-6%] min-[1101px]:top-[-6%] min-[1101px]:left-[-22%]" },
-  { key: "js",       ico: "JS", icoVariant: "green",  name: "javascript", ver: "ES2025", delay: "-1.4s", pos: "top-[52%] right-[-8%] min-[1101px]:top-[18%] min-[1101px]:right-[-26%]" },
+  { key: "js",       ico: "JS", icoVariant: "green",  name: "javascript", ver: "ES2025", delay: "-1.4s", pos: "top-[52%] right-[-8%] min-[1101px]:top-[18%] min-[1101px]:right-[-9%] min-[1400px]:right-[-26%]" },
   { key: "opencode", ico: "◈",  icoVariant: "blue",   name: "opencode",   ver: "latest", delay: "-2.8s", pos: "bottom-[22%] left-[-8%] min-[1101px]:bottom-[24%] min-[1101px]:left-[-26%]" },
   { key: "postgres", ico: "P",  icoVariant: "accent", name: "postgres",   ver: "16",     delay: "-4.0s", pos: "hidden min-[1101px]:flex top-[-8%] right-[-18%]" },
   { key: "php",      ico: "P",  icoVariant: "blue",   name: "php",        ver: "8.3",    delay: "-5.2s", pos: "hidden min-[1101px]:flex top-[42%] left-[-30%]" },
@@ -111,10 +111,9 @@ export function Hero() {
         <div className="relative">
           {/* Eyebrow */}
           <div
-            className="v2-up mb-6 inline-flex flex-wrap items-center gap-2.5 rounded-full border px-3 py-1.5"
+            className="v2-up mb-6 inline-flex items-center gap-1.5 rounded-full min-[360px]:whitespace-nowrap border px-3 py-1.5 text-[10px] min-[721px]:gap-2.5 min-[721px]:text-[11px]"
             style={{
               fontFamily: "var(--font-jb-mono)",
-              fontSize: 11,
               color: "var(--muted)",
               borderColor: "var(--line-strong)",
               background: "var(--bg-soft)",

@@ -26,7 +26,7 @@ export function Footer() {
 
   return (
     <footer
-      className="pointer-events-none fixed bottom-0 left-0 right-0 z-[5] flex items-center justify-between px-5 py-2.5 sm:px-10 sm:py-3.5"
+      className="pointer-events-none relative z-[5] flex md:fixed md:bottom-0 md:left-0 md:right-0 items-center justify-between px-5 py-2.5 sm:px-10 sm:py-3.5"
       style={{
         fontFamily: "var(--font-jb-mono)",
         fontSize: 10,

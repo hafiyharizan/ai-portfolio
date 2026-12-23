@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { MotionProvider } from "@/components/motion-provider";
 import { Atmosphere } from "@/components/atmosphere";
 import { SITE_CONFIG } from "@/lib/constants";
 import {
@@ -125,9 +126,11 @@ export default function RootLayout({
           {themeInitScript}
         </Script>
         <Atmosphere />
-        <Navbar />
-        <main className="relative z-[2] pt-16">{children}</main>
-        <Footer />
+        <MotionProvider>
+          <Navbar />
+          <main className="relative z-[2] pt-16">{children}</main>
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   );

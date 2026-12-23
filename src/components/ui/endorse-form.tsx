@@ -52,7 +52,7 @@ export function EndorseForm({ onClose }: { onClose?: () => void }) {
           Thanks — endorsement received!
         </p>
         <p className="mt-1 text-sm" style={{ color: "var(--muted-foreground)" }}>
-          It'll show up here after Hafiy reviews it.
+          It&apos;ll show up here after Hafiy reviews it.
         </p>
       </div>
     );

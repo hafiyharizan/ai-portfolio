@@ -71,9 +71,13 @@ function PerthClock() {
   const [tick, setTick] = useState<Date | null>(null);
 
   useEffect(() => {
-    setTick(new Date());
-    const id = setInterval(() => setTick(new Date()), 1000);
-    return () => clearInterval(id);
+    const update = () => setTick(new Date());
+    const first = setTimeout(update, 0);
+    const id = setInterval(update, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, []);
 
   const parts = tick
@@ -309,7 +313,6 @@ export function About() {
               fill
               className="object-cover object-top"
               sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-              priority
             />
             {/* Name overlay */}
             <div
@@ -322,8 +325,8 @@ export function About() {
               <p className="text-lg font-bold tracking-tight text-white">
                 Hafiy Harizan
               </p>
-              <p className="text-sm" style={{ color: "rgba(255,255,255,0.55)" }}>
-                Software &amp; Data Engineer · Perth, AU
+              <p className="text-sm" style={{ color: "rgba(255,255,255,0.78)" }}>
+                Senior Software Engineer · Perth, AU
               </p>
             </div>
           </BentoCard>
